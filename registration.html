@@ -1,0 +1,1196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Player Registration | CSL</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<style>
+
+:root {
+    --bg: #0d1912;
+    --card: #15271c;
+    --gold: #d5bd83;
+    --border: #35483b;
+    --text: #f1f5f2;
+    --muted: #a4b8aa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+    max-width: 760px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.brand {
+    color: var(--gold);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.back {
+    color: var(--gold);
+    text-decoration: none;
+    padding: 8px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+main {
+    max-width: 760px;
+    margin: 25px auto;
+    padding: 0 16px;
+}
+
+.hero {
+    text-align: center;
+    padding: 30px 15px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: linear-gradient(135deg,#173b27,#102419);
+    margin-bottom: 20px;
+}
+
+.hero img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+}
+
+.hero h1 {
+    color: var(--gold);
+    margin: 10px 0 0;
+    font-size: 28px;
+}
+
+.hero p {
+    color: var(--muted);
+    margin: 5px 0 15px;
+}
+
+.status {
+    display: inline-block;
+    background: #244b32;
+    color: #a9e6b9;
+    border-radius: 20px;
+    padding: 5px 15px;
+    font-size: 12px;
+}
+
+.panel {
+    padding: 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    font-size: 18px;
+    color: var(--gold);
+    margin: 0 0 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+    color-scheme: dark;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--gold);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.choice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--gold);
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.radio-row {
+    display: flex;
+    gap: 30px;
+}
+
+.upload {
+    text-align: center;
+    border: 1px dashed var(--gold);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+#photoPreview {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 0 auto 15px;
+}
+
+small {
+    color: var(--muted);
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--gold);
+    color: #0d1912;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.notice {
+    background: #20382a;
+    border-radius: 9px;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.error {
+    color: #ffc1c1;
+    background: #422525;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.success {
+    text-align: center;
+    padding: 30px 20px;
+}
+
+.success h1 {
+    color: #9be1b1;
+}
+
+.registration-id {
+    font-size: 30px;
+    color: var(--gold);
+    font-weight: 800;
+    margin: 20px 0;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .hero h1 {
+        font-size: 24px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="brand">
+            CHOLAKKULAM SUPER LEAGUE
+        </div>
+        <a href="/" class="back">← Home</a>
+    </div>
+</header>
+
+<main>
+
+<section class="hero">
+
+    <img id="seasonLogo" alt="Season Logo" hidden>
+
+    <h1 id="seasonTitle">CSL PLAYER REGISTRATION</h1>
+
+    <p>Official Player Registration</p>
+
+    <span class="status" id="registrationStatus">
+        Checking registration...
+    </span>
+
+</section>
+
+<div id="loadingMessage" class="panel">
+    Loading registration details...
+</div>
+
+<div id="closedMessage" class="panel" hidden>
+    <h2>Registration Unavailable</h2>
+    <p id="closedText"></p>
+    <a href="/" class="back">Back to Home</a>
+</div>
+
+<form id="registrationForm" hidden>
+
+    <input type="hidden" name="season_id" id="seasonId">
+
+    <section class="panel">
+
+        <h2>Registration Instructions</h2>
+
+        <p>
+            Welcome to Cholakkulam Super League.
+            Please fill out the form carefully.
+            All information provided must be accurate.
+        </p>
+
+        <p>
+            The details submitted will be used for player
+            registration, tournament management,
+            emergency contact and player identification.
+        </p>
+
+        <div class="notice">
+            Players must be residents of Cholakkulam
+            and at least 15 years of age.
+            Registered players are expected to participate.
+        </div>
+
+        <small>* Required fields</small>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Player Information</h2>
+
+        <div class="field">
+
+            <label>Have you played in CSL before? *</label>
+
+            <div class="radio-row">
+
+                <label class="choice">
+                    <input type="radio"
+                           name="played_before"
+                           value="yes"
+                           required>
+                    Yes
+                </label>
+
+                <label class="choice">
+                    <input type="radio"
+                           name="played_before"
+                           value="no"
+                           required>
+                    No
+                </label>
+
+            </div>
+
+        </div>
+
+        <div class="field">
+
+            <label>Full Name *</label>
+
+            <input name="full_name"
+                   placeholder="Enter your full name"
+                   maxlength="120"
+                   required>
+
+        </div>
+
+        <div class="field">
+
+            <label>WhatsApp Number *</label>
+
+            <input name="phone"
+                   type="tel"
+                   inputmode="numeric"
+                   placeholder="Enter mobile number"
+                   maxlength="16"
+                   required>
+
+        </div>
+
+        <div class="field">
+
+            <label>Email Address</label>
+
+            <input name="email"
+                   type="email"
+                   maxlength="254"
+                   placeholder="Enter email address">
+
+        </div>
+
+        <div class="grid">
+
+            <div class="field">
+
+                <label>Date of Birth *</label>
+
+                <input type="date"
+                       name="date_of_birth"
+                       id="dob"
+                       required>
+
+            </div>
+
+            <div class="field">
+
+                <label>Age</label>
+
+                <input id="age"
+                       placeholder="Automatic"
+                       readonly>
+
+            </div>
+
+        </div>
+
+        <div class="field">
+
+            <label>Place / Area *</label>
+
+            <input name="place"
+                   maxlength="150"
+                   placeholder="Enter your place"
+                   required>
+
+        </div>
+
+        <div class="grid">
+
+            <div class="field">
+
+                <label>Preferred Playing Position *</label>
+
+                <select name="playing_position" required>
+
+                    <option value="">Select Position</option>
+                    <option>Goalkeeper</option>
+                    <option>Defender</option>
+                    <option>Midfielder</option>
+                    <option>Forward</option>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label>Jersey Size *</label>
+
+                <select name="jersey_size" required>
+
+                    <option value="">Select Size</option>
+                    <option>XS</option>
+                    <option>S</option>
+                    <option>M</option>
+                    <option>L</option>
+                    <option>XL</option>
+                    <option>XXL</option>
+                    <option>XXXL</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="field">
+
+            <label>Upload Recent Photo *</label>
+
+            <div class="upload">
+
+                <img id="photoPreview"
+                     alt="Photo Preview"
+                     hidden>
+
+                <p>Upload a clear photo of your face.</p>
+
+                <input type="file"
+                       name="photo_file"
+                       id="photoFile"
+                       accept="image/jpeg,image/png,image/webp"
+                       required>
+
+                <small>
+                    JPG, PNG or WEBP — Maximum 2 MB
+                </small>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Emergency Information</h2>
+
+        <div class="field">
+
+            <label>Blood Group</label>
+
+            <select name="blood_group">
+
+                <option value="">Select Blood Group</option>
+                <option>A+</option>
+                <option>A-</option>
+                <option>B+</option>
+                <option>B-</option>
+                <option>AB+</option>
+                <option>AB-</option>
+                <option>O+</option>
+                <option>O-</option>
+                <option>Unknown</option>
+
+            </select>
+
+        </div>
+
+        <div class="field">
+
+            <label>Emergency Contact Number *</label>
+
+            <input type="tel"
+                   name="emergency_contact"
+                   maxlength="16"
+                   placeholder="Enter emergency contact"
+                   required>
+
+        </div>
+
+        <div class="field">
+
+            <label>Medical Conditions</label>
+
+            <textarea name="medical_conditions"
+                      maxlength="2000"
+                      placeholder="Mention relevant medical conditions, if any"></textarea>
+
+        </div>
+
+        <small>
+            Contact and medical information will not
+            be displayed on public player profiles.
+        </small>
+
+    </section>
+
+    <section class="panel" id="experiencePanel" hidden>
+
+        <h2>Previous CSL Experience</h2>
+
+        <div class="field">
+
+            <label>Rate your previous CSL experience</label>
+
+            <select name="previous_experience_rating"
+                    id="experienceRating">
+
+                <option value="">Select Rating</option>
+                <option value="5">★★★★★ Excellent</option>
+                <option value="4">★★★★ Very Good</option>
+                <option value="3">★★★ Good</option>
+                <option value="2">★★ Fair</option>
+                <option value="1">★ Poor</option>
+
+            </select>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Terms & Conditions</h2>
+
+        <ol>
+
+            <li>Players must be 15 years of age or older.</li>
+
+            <li>Only residents of Cholakkulam are eligible.</li>
+
+            <li>Registered players must confirm their participation.</li>
+
+            <li>Players must follow all tournament rules.</li>
+
+            <li>Player selection will be conducted through trials or auction.</li>
+
+            <li>Team managers will decide match participation.</li>
+
+            <li>All players must pay the applicable ground fee.</li>
+
+            <li>Players must respect referees, opponents and officials.</li>
+
+            <li>Misconduct may result in disciplinary action.</li>
+
+            <li>The organizing committee's decisions are final.</li>
+
+        </ol>
+
+        <label class="choice">
+
+            <input type="checkbox"
+                   name="resident_confirmed"
+                   required>
+
+            I confirm that I am a resident of Cholakkulam.
+
+        </label>
+
+        <label class="choice">
+
+            <input type="checkbox"
+                   name="participation_confirmed"
+                   required>
+
+            I confirm my participation in the tournament.
+
+        </label>
+
+        <label class="choice">
+
+            <input type="checkbox"
+                   name="terms_accepted"
+                   required>
+
+            I agree to the terms and conditions.
+
+        </label>
+
+        <label class="choice"
+               id="guardianSection"
+               hidden>
+
+            <input type="checkbox"
+                   name="guardian_consent"
+                   id="guardianConsent">
+
+            My parent or legal guardian has given
+            permission for my registration and participation.
+
+        </label>
+
+        <label class="choice">
+
+            <input type="checkbox"
+                   name="profile_publish_consent">
+
+            I consent to displaying my name,
+            player photo, position and tournament
+            statistics on the public CSL website.
+            (Optional)
+
+        </label>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Security Verification</h2>
+
+        <div class="cf-turnstile"
+             data-sitekey="0x4AAAAAAGYoafhGH2-PaqKm"
+             data-theme="dark"
+             data-size="flexible"
+             data-callback="captchaSuccess"
+             data-expired-callback="captchaExpired"
+             data-error-callback="captchaExpired">
+        </div>
+
+        <br>
+
+        <div id="formError"
+             class="error"
+             role="alert"
+             hidden></div>
+
+        <button id="submitButton"
+                type="submit"
+                disabled>
+
+            Submit Registration
+
+        </button>
+
+    </section>
+
+</form>
+
+<section id="successPanel"
+         class="panel success"
+         hidden>
+
+    <h1>✓ Registration Successful!</h1>
+
+    <h2 id="successName"></h2>
+
+    <p>Your registration has been received.</p>
+
+    <small>YOUR REGISTRATION ID</small>
+
+    <div id="registrationCode"
+         class="registration-id"></div>
+
+    <p>
+        Please save your Registration ID
+        for future reference.
+    </p>
+
+    <p>
+        Player identity verification and permanent
+        player ID linking will be completed separately.
+    </p>
+
+    <button type="button"
+            id="copyButton">
+        Copy Registration ID
+    </button>
+
+    <br><br>
+
+    <a href="/" class="back">Back to Home</a>
+
+</section>
+
+</main>
+
+<footer>
+    CHOLAKKULAM SUPER LEAGUE<br>
+    One Community. One Game.
+</footer>
+
+<script>
+
+"use strict";
+
+const SUPABASE_URL =
+    "https://pvertclggxegpqsqigww.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_9lPhFNxIFTWWgKATOTGbTQ_Emxef7GW";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let captchaToken = "";
+let registrationReady = false;
+let submitting = false;
+let completed = false;
+let previewURL = null;
+
+
+/* CAPTCHA */
+
+function updateSubmitButton() {
+
+    $("submitButton").disabled =
+        !captchaToken ||
+        !registrationReady ||
+        submitting ||
+        completed;
+}
+
+function captchaSuccess(token) {
+
+    captchaToken = token;
+
+    updateSubmitButton();
+}
+
+function captchaExpired() {
+
+    captchaToken = "";
+
+    updateSubmitButton();
+}
+
+function resetCaptcha() {
+
+    captchaToken = "";
+
+    if (window.turnstile) {
+        window.turnstile.reset();
+    }
+
+    updateSubmitButton();
+}
+
+
+/* AGE CALCULATION */
+
+function calculateAge(value) {
+
+    if (!value) return null;
+
+    const birth = new Date(value + "T00:00:00Z");
+
+    if (!Number.isFinite(birth.getTime())) {
+        return null;
+    }
+
+    const today = new Date(Date.now() + 330 * 60000);
+
+    let age =
+        today.getUTCFullYear() -
+        birth.getUTCFullYear();
+
+    if (
+        today.getUTCMonth() < birth.getUTCMonth() ||
+        (
+            today.getUTCMonth() === birth.getUTCMonth() &&
+            today.getUTCDate() < birth.getUTCDate()
+        )
+    ) age--;
+
+    return age;
+}
+
+$("dob").max = new Date(
+    Date.now() + 330 * 60000
+).toISOString().slice(0,10);
+
+$("dob").addEventListener("change", () => {
+
+    const age = calculateAge($("dob").value);
+
+    $("age").value = age ?? "";
+
+    $("dob").setCustomValidity(
+        age !== null && (age < 15 || age > 120)
+        ? "Players must be at least 15 years old."
+        : ""
+    );
+
+    const minor = age !== null && age < 18;
+
+    $("guardianSection").hidden = !minor;
+
+    $("guardianConsent").required = minor;
+
+    if (!minor) {
+        $("guardianConsent").checked = false;
+    }
+});
+
+
+/* PREVIOUS EXPERIENCE */
+
+document.querySelectorAll(
+    '[name="played_before"]'
+).forEach(input => {
+
+    input.addEventListener("change", () => {
+
+        const returning = input.value === "yes";
+
+        $("experiencePanel").hidden = !returning;
+
+        if (!returning) {
+            $("experienceRating").value = "";
+        }
+    });
+});
+
+
+/* PHOTO PREVIEW */
+
+$("photoFile").addEventListener("change", () => {
+
+    const file = $("photoFile").files[0];
+
+    if (previewURL) {
+        URL.revokeObjectURL(previewURL);
+        previewURL = null;
+    }
+
+    $("photoPreview").hidden = true;
+    $("photoPreview").removeAttribute("src");
+
+    $("photoFile").setCustomValidity("");
+
+    if (!file) return;
+
+    const allowed = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (
+        !allowed.includes(file.type) ||
+        file.size > 2097152 ||
+        file.size === 0
+    ) {
+
+        $("photoFile").value = "";
+
+        $("photoFile").setCustomValidity(
+            "Upload JPG, PNG or WEBP up to 2 MB."
+        );
+
+        $("photoFile").reportValidity();
+
+        return;
+    }
+
+    previewURL = URL.createObjectURL(file);
+
+    $("photoPreview").src = previewURL;
+
+    $("photoPreview").hidden = false;
+});
+
+
+/* LOAD SEASON 11 */
+
+function showClosed(message) {
+
+    registrationReady = false;
+
+    $("loadingMessage").hidden = true;
+    $("registrationForm").hidden = true;
+    $("closedMessage").hidden = false;
+    $("closedText").textContent = message;
+
+    $("registrationStatus").textContent =
+        "Registration Unavailable";
+
+    updateSubmitButton();
+}
+
+async function loadSeason() {
+
+    try {
+
+        const { data: season, error } = await db
+            .from("seasons")
+            .select(`
+                id,
+                season_number,
+                season_name,
+                logo_url,
+                status,
+                registration_open,
+                registration_start,
+                registration_end
+            `)
+            .eq("season_number", 11)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!season) {
+
+            showClosed("Season 11 is not available.");
+
+            return;
+        }
+
+        $("seasonTitle").textContent =
+            "CSL " + season.season_name.toUpperCase();
+
+        if (season.logo_url) {
+
+            try {
+
+                const url = new URL(season.logo_url);
+
+                if (url.protocol === "https:") {
+
+                    $("seasonLogo").src = url.href;
+
+                    $("seasonLogo").hidden = false;
+                }
+
+            } catch {}
+        }
+
+        const now = Date.now();
+
+        if (
+            !season.registration_open ||
+            !["Upcoming","Ongoing"].includes(season.status)
+        ) {
+
+            showClosed("Player registration is currently closed.");
+
+            return;
+        }
+
+        if (
+            season.registration_start &&
+            now < new Date(season.registration_start).getTime()
+        ) {
+
+            showClosed("Registration has not started yet.");
+
+            return;
+        }
+
+        if (
+            season.registration_end &&
+            now > new Date(season.registration_end).getTime()
+        ) {
+
+            showClosed("The registration deadline has passed.");
+
+            return;
+        }
+
+        $("seasonId").value = season.id;
+
+        $("registrationStatus").textContent =
+            "Registration Open";
+
+        $("loadingMessage").hidden = true;
+
+        $("registrationForm").hidden = false;
+
+        registrationReady = true;
+
+        updateSubmitButton();
+
+    } catch (error) {
+
+        console.error(error.message);
+
+        showClosed(
+            "Unable to load registration. Please try again later."
+        );
+    }
+}
+
+
+/* SUBMIT REGISTRATION */
+
+$("registrationForm").addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        if (
+            submitting ||
+            completed ||
+            !registrationReady
+        ) return;
+
+        $("formError").hidden = true;
+
+        if (!captchaToken) {
+
+            $("formError").textContent =
+                "Complete the security verification.";
+
+            $("formError").hidden = false;
+
+            return;
+        }
+
+        const form = new FormData(
+            $("registrationForm")
+        );
+
+        form.set("turnstile_token", captchaToken);
+
+        submitting = true;
+
+        updateSubmitButton();
+
+        $("submitButton").textContent =
+            "Submitting Registration...";
+
+        try {
+
+            const response = await fetch(
+                SUPABASE_URL + "/functions/v1/csl-register",
+                {
+                    method: "POST",
+                    headers: {
+                        apikey: SUPABASE_KEY
+                    },
+                    body: form
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.error ||
+                    "Registration failed. Please try again."
+                );
+            }
+
+            completed = true;
+
+            registrationReady = false;
+
+            $("registrationForm").reset();
+
+            if (previewURL) {
+
+                URL.revokeObjectURL(previewURL);
+
+                previewURL = null;
+            }
+
+            $("photoPreview").removeAttribute("src");
+
+            $("registrationForm").hidden = true;
+
+            $("successName").textContent =
+                result.player_name;
+
+            $("registrationCode").textContent =
+                result.registration_id;
+
+            $("successPanel").hidden = false;
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        } catch (error) {
+
+            $("formError").textContent =
+                error.message ||
+                "Unable to submit registration.";
+
+            $("formError").hidden = false;
+
+            resetCaptcha();
+
+        } finally {
+
+            submitting = false;
+
+            $("submitButton").textContent =
+                "Submit Registration";
+
+            updateSubmitButton();
+        }
+    }
+);
+
+$("copyButton").addEventListener("click", async () => {
+
+    try {
+
+        await navigator.clipboard.writeText(
+            $("registrationCode").textContent
+        );
+
+        $("copyButton").textContent = "Copied!";
+
+    } catch {
+
+        $("copyButton").textContent =
+            "Please copy the ID manually";
+    }
+});
+
+loadSeason();
+
+</script>
+
+</body>
+</html>
