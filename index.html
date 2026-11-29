@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Cholakkulam Super League | Official Website</title>
+
+    <meta name="description"
+          content="Official website of Cholakkulam Super League. Explore seasons, teams, players, fixtures, live scores, statistics and tournament updates.">
+
+    <meta name="theme-color" content="#0c1812">
+
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:title"
+          content="Cholakkulam Super League">
+
+    <meta property="og:description"
+          content="Official CSL Tournament Website">
+
+    <meta property="og:type" content="website">
+
+    <meta property="og:url"
+          content="https://cholakkulam-super-league.pages.dev">
+
+    <link rel="stylesheet" href="style.css?v=1">
+
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js">
+    </script>
+
+    <script defer src="config.js?v=1"></script>
+    <script defer src="app.js?v=1"></script>
+
+</head>
+
+<body>
+
+    <!-- WEBSITE HEADER -->
+
+    <header class="site-header">
+
+        <a href="#home" class="brand">
+
+            <div class="brand-logo">
+                <i data-lucide="shield"></i>
+            </div>
+
+            <div class="brand-text">
+                <h1>CHOLAKKULAM SUPER LEAGUE</h1>
+                <p>Official Tournament Website</p>
+            </div>
+
+        </a>
+
+        <button
+            id="menuToggle"
+            class="icon-button"
+            type="button"
+            aria-label="Open menu"
+            aria-controls="sideMenu"
+            aria-expanded="false">
+
+            <i data-lucide="menu"></i>
+
+        </button>
+
+    </header>
+
+
+    <!-- SIDE MENU -->
+
+    <div id="menuOverlay"
+         class="menu-overlay"
+         hidden>
+    </div>
+
+    <aside id="sideMenu"
+           class="side-menu"
+           aria-label="Website menu"
+           hidden>
+
+        <div class="menu-header">
+
+            <h2>CSL MENU</h2>
+
+            <button id="menuClose"
+                    class="icon-button"
+                    type="button"
+                    aria-label="Close menu">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <nav class="menu-links">
+
+            <a href="#home">
+                <i data-lucide="house"></i>
+                Home
+            </a>
+
+            <a href="#seasons">
+                <i data-lucide="calendar-days"></i>
+                Seasons
+            </a>
+
+            <a href="#teams">
+                <i data-lucide="shield"></i>
+                Teams
+            </a>
+
+            <a href="#players">
+                <i data-lucide="users"></i>
+                Players
+            </a>
+
+            <a href="#registration">
+                <i data-lucide="clipboard-pen"></i>
+                Registration
+            </a>
+
+            <a href="#about">
+                <i data-lucide="info"></i>
+                About CSL
+            </a>
+
+            <a href="admin.html" class="admin-link">
+                <i data-lucide="lock"></i>
+                Admin Login
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN WEBSITE -->
+
+    <main id="mainContent" class="main-container">
+
+
+        <!-- HOME PAGE -->
+
+        <section id="homePage" class="page">
+
+
+            <!-- SEASON BANNER -->
+
+            <div class="hero-section">
+
+                <div class="hero-decoration"></div>
+
+                <div class="hero-content">
+
+                    <span id="seasonStatus"
+                          class="season-badge">
+                        CHOLAKKULAM SUPER LEAGUE
+                    </span>
+
+                    <h2 id="heroSeason">
+                        CSL
+                    </h2>
+
+                    <p id="heroDescription">
+                        One Community. One Game.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a href="#seasons"
+                           class="primary-button">
+
+                            Explore Seasons
+
+                            <i data-lucide="arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SEASON SELECTOR -->
+
+            <div class="season-selector">
+
+                <div class="selector-label">
+
+                    <i data-lucide="calendar-days"></i>
+
+                    <label for="seasonSelect">
+                        Select Season
+                    </label>
+
+                </div>
+
+                <select id="seasonSelect">
+                    <option value="">
+                        Loading seasons...
+                    </option>
+                </select>
+
+            </div>
+
+
+            <!-- LIVE MATCH SECTION -->
+
+            <section id="liveMatchSection"
+                     class="live-match-section"
+                     hidden>
+
+                <div class="section-heading">
+
+                    <h2>
+                        <span class="live-dot"></span>
+                        Live Matches
+                    </h2>
+
+                    <a href="#live">
+                        View All
+                    </a>
+
+                </div>
+
+                <div id="liveMatchList"></div>
+
+            </section>
+
+
+            <!-- MAIN GRID -->
+
+            <div class="section-heading">
+                <h2>Explore CSL</h2>
+            </div>
+
+            <nav class="module-grid"
+                 aria-label="Tournament sections">
+
+
+                <a href="#dashboard" class="module-card">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+
+
+                <a href="#seasons" class="module-card">
+                    <i data-lucide="calendar-days"></i>
+                    <span>Seasons</span>
+                </a>
+
+
+                <a href="#teams" class="module-card">
+                    <i data-lucide="shield"></i>
+                    <span>Teams</span>
+                </a>
+
+
+                <a href="#players" class="module-card">
+                    <i data-lucide="users"></i>
+                    <span>Players</span>
+                </a>
+
+
+                <a href="#fixtures" class="module-card">
+                    <i data-lucide="calendar"></i>
+                    <span>Fixtures</span>
+                </a>
+
+
+                <a href="#live" class="module-card">
+                    <i data-lucide="radio"></i>
+                    <span>Live Scores</span>
+                </a>
+
+
+                <a href="#standings" class="module-card">
+                    <i data-lucide="list-ordered"></i>
+                    <span>Points Table</span>
+                </a>
+
+
+                <a href="#statistics" class="module-card">
+                    <i data-lucide="chart-no-axes-column"></i>
+                    <span>Statistics</span>
+                </a>
+
+
+                <a href="#auction" class="module-card">
+                    <i data-lucide="gavel"></i>
+                    <span>Auction</span>
+                </a>
+
+
+                <a href="#registration" class="module-card">
+                    <i data-lucide="clipboard-pen"></i>
+                    <span>Registration</span>
+                </a>
+
+
+                <a href="#cards" class="module-card">
+                    <i data-lucide="contact-round"></i>
+                    <span>Player Cards</span>
+                </a>
+
+
+                <a href="#transfers" class="module-card">
+                    <i data-lucide="arrow-left-right"></i>
+                    <span>Transfers</span>
+                </a>
+
+
+                <a href="#awards" class="module-card">
+                    <i data-lucide="trophy"></i>
+                    <span>Awards</span>
+                </a>
+
+
+                <a href="#gallery" class="module-card">
+                    <i data-lucide="images"></i>
+                    <span>Gallery</span>
+                </a>
+
+
+                <a href="#news" class="module-card">
+                    <i data-lucide="newspaper"></i>
+                    <span>News</span>
+                </a>
+
+
+                <a href="#committee" class="module-card">
+                    <i data-lucide="users-round"></i>
+                    <span>Committee</span>
+                </a>
+
+
+                <a href="#rules" class="module-card">
+                    <i data-lucide="book-open"></i>
+                    <span>Rules</span>
+                </a>
+
+
+                <a href="#about" class="module-card">
+                    <i data-lucide="info"></i>
+                    <span>About CSL</span>
+                </a>
+
+
+            </nav>
+
+
+            <!-- LATEST NEWS -->
+
+            <section id="latestNewsSection"
+                     class="home-section"
+                     hidden>
+
+                <div class="section-heading">
+
+                    <h2>Latest News</h2>
+
+                    <a href="#news">
+                        View All
+                    </a>
+
+                </div>
+
+                <div id="latestNewsList"
+                     class="news-grid">
+                </div>
+
+            </section>
+
+
+        </section>
+
+
+        <!-- DYNAMIC INNER PAGES -->
+
+        <section id="innerPage"
+                 class="page"
+                 hidden>
+
+            <div class="page-header">
+
+                <button id="backButton"
+                        class="back-button"
+                        type="button">
+
+                    <i data-lucide="arrow-left"></i>
+
+                    Back
+
+                </button>
+
+                <h2 id="pageTitle">
+                    CSL
+                </h2>
+
+            </div>
+
+            <div id="pageFilters"
+                 class="page-filters">
+            </div>
+
+            <div id="pageContent"
+                 class="page-content"
+                 aria-live="polite">
+            </div>
+
+        </section>
+
+
+        <!-- LOADING INDICATOR -->
+
+        <div id="loadingIndicator"
+             class="loading-indicator"
+             role="status"
+             hidden>
+
+            <div class="spinner"></div>
+
+            <p>Loading...</p>
+
+        </div>
+
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="site-footer">
+
+        <div class="footer-logo">
+            <i data-lucide="shield"></i>
+        </div>
+
+        <h3>CHOLAKKULAM SUPER LEAGUE</h3>
+
+        <p>One Community. One Game.</p>
+
+        <div class="footer-links">
+
+            <a href="#about">About CSL</a>
+
+            <a href="#rules">Rules</a>
+
+            <a href="#committee">Committee</a>
+
+        </div>
+
+        <p class="copyright">
+            &copy; Cholakkulam Super League.
+            All rights reserved.
+        </p>
+
+    </footer>
+
+
+    <!-- NOTIFICATION MESSAGE -->
+
+    <div id="toast"
+         class="toast"
+         role="status"
+         hidden>
+    </div>
+
+
+    <noscript>
+
+        <p>
+            Please enable JavaScript to use
+            the CSL website.
+        </p>
+
+    </noscript>
+
+</body>
+</html>
