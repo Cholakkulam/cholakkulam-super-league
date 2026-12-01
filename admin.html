@@ -16,11 +16,10 @@
 
     <title>CSL Admin Panel</title>
 
-    <link rel="stylesheet"
-          href="style.css?v=1">
+    <link rel="stylesheet" href="style.css?v=1">
+    <link rel="stylesheet" href="admin.css?v=1">
 
-    <link rel="stylesheet"
-          href="admin.css?v=1">
+    <!-- LIBRARIES -->
 
     <script defer
         src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
@@ -30,19 +29,24 @@
         src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js">
     </script>
 
+    <!-- CONFIGURATION -->
+
     <script defer src="config.js?v=1"></script>
 
-   <script defer src="admin.js?v=1"></script>
-<script defer src="admin.js?v=1"></script>
-<script defer src="admin-seasons.js?v=2"></script>
-<script defer src="admin.js?v=1"></script>
-<script defer src="admin-seasons.js?v=2"></script>
-<script defer src="admin-teams.js?v=1"></script>
-<script defer src="admin-players.js?v=1"></script>
+    <!-- ADMIN CORE -->
+
+    <script defer src="admin.js?v=2"></script>
+
+    <!-- ADMIN MODULES -->
+
+    <script defer src="admin-seasons.js?v=2"></script>
+    <script defer src="admin-teams.js?v=1"></script>
+    <script defer src="admin-players.js?v=1"></script>
+    <script defer src="admin-registrations.js?v=1"></script>
+
 </head>
 
 <body class="admin-body">
-
 
     <!-- ADMIN HEADER -->
 
@@ -55,11 +59,8 @@
             </div>
 
             <div class="brand-text">
-
                 <h1>CSL ADMIN PANEL</h1>
-
                 <p>Tournament Management System</p>
-
             </div>
 
         </a>
@@ -76,9 +77,7 @@
 
     </header>
 
-
     <main class="main-container">
-
 
         <!-- AUTHENTICATION LOADING -->
 
@@ -91,7 +90,6 @@
             <p>Checking secure session...</p>
 
         </section>
-
 
         <!-- ADMIN LOGIN PAGE -->
 
@@ -113,7 +111,6 @@
 
                 </div>
 
-
                 <form id="loginForm">
 
                     <div class="form-group">
@@ -131,7 +128,6 @@
                             required>
 
                     </div>
-
 
                     <div class="form-group">
 
@@ -163,13 +159,11 @@
 
                     </div>
 
-
                     <div id="loginError"
                          class="admin-error"
                          role="alert"
                          hidden>
                     </div>
-
 
                     <button id="loginButton"
                             class="primary-button login-button"
@@ -183,7 +177,6 @@
 
                 </form>
 
-
                 <a href="index.html"
                    class="return-website">
 
@@ -196,7 +189,6 @@
             </div>
 
         </section>
-
 
         <!-- ACCESS DENIED -->
 
@@ -223,13 +215,11 @@
 
         </section>
 
-
         <!-- ADMIN DASHBOARD -->
 
         <section id="adminDashboard"
                  class="admin-dashboard"
                  hidden>
-
 
             <!-- WELCOME BANNER -->
 
@@ -248,13 +238,10 @@
                 </div>
 
                 <div class="admin-welcome-icon">
-
                     <i data-lucide="shield-check"></i>
-
                 </div>
 
             </div>
-
 
             <!-- SEASON SELECTION -->
 
@@ -279,7 +266,6 @@
                 </select>
 
             </div>
-
 
             <!-- QUICK STATISTICS -->
 
@@ -339,7 +325,6 @@
 
             </div>
 
-
             <!-- MANAGEMENT GRID -->
 
             <div class="section-heading">
@@ -348,10 +333,8 @@
 
             </div>
 
-
             <nav class="module-grid admin-grid"
                  aria-label="Admin management sections">
-
 
                 <button class="module-card"
                         type="button"
@@ -363,7 +346,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="teams">
@@ -373,7 +355,6 @@
                     <span>Manage Teams</span>
 
                 </button>
-
 
                 <button class="module-card"
                         type="button"
@@ -385,7 +366,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="registrations">
@@ -395,7 +375,6 @@
                     <span>Registrations</span>
 
                 </button>
-
 
                 <button class="module-card"
                         type="button"
@@ -407,7 +386,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="wallet">
@@ -417,7 +395,6 @@
                     <span>Team Budget</span>
 
                 </button>
-
 
                 <button class="module-card"
                         type="button"
@@ -429,7 +406,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="matches">
@@ -439,7 +415,6 @@
                     <span>Match Entry</span>
 
                 </button>
-
 
                 <button class="module-card"
                         type="button"
@@ -451,7 +426,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="statistics">
@@ -461,7 +435,6 @@
                     <span>Player Stats</span>
 
                 </button>
-
 
                 <button class="module-card"
                         type="button"
@@ -473,7 +446,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="import">
@@ -483,7 +455,6 @@
                     <span>Excel Upload</span>
 
                 </button>
-
 
                 <button class="module-card"
                         type="button"
@@ -495,7 +466,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="gallery">
@@ -505,7 +475,6 @@
                     <span>Gallery</span>
 
                 </button>
-
 
                 <button class="module-card"
                         type="button"
@@ -517,7 +486,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="committee">
@@ -527,7 +495,6 @@
                     <span>Committee</span>
 
                 </button>
-
 
                 <button class="module-card"
                         type="button"
@@ -539,7 +506,6 @@
 
                 </button>
 
-
                 <button class="module-card"
                         type="button"
                         data-module="export">
@@ -550,9 +516,7 @@
 
                 </button>
 
-
             </nav>
-
 
             <!-- WEBSITE SHORTCUT -->
 
@@ -572,7 +536,6 @@
             </div>
 
         </section>
-
 
         <!-- MANAGEMENT INNER PAGE -->
 
@@ -598,16 +561,13 @@
 
             </div>
 
-
             <div id="moduleActions"
                  class="module-actions">
             </div>
 
-
             <div id="moduleFilters"
                  class="page-filters">
             </div>
-
 
             <div id="moduleLoading"
                  class="loading-indicator"
@@ -620,7 +580,6 @@
 
             </div>
 
-
             <div id="moduleContent"
                  class="page-content"
                  aria-live="polite">
@@ -628,9 +587,7 @@
 
         </section>
 
-
     </main>
-
 
     <!-- ADD / EDIT DIALOG -->
 
@@ -655,20 +612,17 @@
 
         </div>
 
-
         <form id="recordForm">
 
             <div id="dialogContent"
                  class="dialog-content">
             </div>
 
-
             <div id="dialogError"
                  class="admin-error"
                  role="alert"
                  hidden>
             </div>
-
 
             <div class="dialog-actions">
 
@@ -696,7 +650,6 @@
 
     </dialog>
 
-
     <!-- ADMIN NOTIFICATION -->
 
     <div id="adminToast"
@@ -705,15 +658,12 @@
          hidden>
     </div>
 
-
     <!-- FOOTER -->
 
     <footer class="site-footer">
 
         <div class="footer-logo">
-
             <i data-lucide="shield-check"></i>
-
         </div>
 
         <h3>CHOLAKKULAM SUPER LEAGUE</h3>
@@ -727,7 +677,6 @@
 
     </footer>
 
-
     <noscript>
 
         <p>
@@ -737,6 +686,5 @@
 
     </noscript>
 
-<script src="admin-registrations.js?v=1"></script>
 </body>
 </html>
