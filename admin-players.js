@@ -1231,140 +1231,56 @@ function bindPlayerSave(player, version) {
 /* PLAYER SEASON HISTORY */
 
 async function showPlayerHistory(player) {
-
     requireAdmin();
-
     const version = adminState.authVersion;
-
+    const active = () => version === adminState.authVersion &&
+        adminState.authorized && adminState.currentModule === "players";
     try {
-
-        const [history, teams] = await Promise.all([
-
-            getRecords("season_players", {
-
-                filters: {
-                    player_id: player.id
-                }
-            }),
-
-            getRecords("teams", {
-
-                columns: "id,team_name"
-            })
+        const [history, teams, auctions] = await Promise.all([
+            getRecords("season_players", { filters: { player_id: player.id } }),
+            getRecords("teams", { columns: "id,team_name" }),
+            getRecords("auctions", { filters: { player_id: player.id } })
         ]);
-
-        if (
-            version !== adminState.authVersion ||
-            !adminState.authorized ||
-            adminState.currentModule !== "players" ||
-            $("adminDialog").open
-        ) return;
-
-        $("dialogTitle").textContent =
-            "Player History";
-
+        if (!active() || $("adminDialog").open) return;
+        const seasonFor = r => adminState.seasons.find(s => String(s.id) === String(r.season_id));
+        const val = v => esc(v ?? "—");
+        const metric = (label, value) => `<div style="background:#20372a;border-radius:8px;padding:12px;text-align:center;min-width:0"><p style="font-size:12px">${esc(label)}</p><strong style="font-size:20px;color:var(--gold)">${val(value)}</strong></div>`;
+        const grid = items => `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0">${items.join("")}</div>`;
+        history.sort((a,b) => (seasonFor(b)?.season_number ?? 0) - (seasonFor(a)?.season_number ?? 0));
+        $("dialogTitle").textContent = "Player History";
         $("dialogError").hidden = true;
-
         $("dialogContent").innerHTML = `
-
-            <div class="admin-info">
-
-                <strong>${esc(player.full_name)}</strong>
-
-                <p>${esc(player.player_code)}</p>
-
-            </div>
-
-            <h3 class="form-section-title">
-                Season History
-            </h3>
-
-            ${history.length
-
-                ? history.map(record => {
-
-                    const season =
-                        adminState.seasons.find(s =>
-                            String(s.id) ===
-                            String(record.season_id)
-                        );
-
-                    const team = teams.find(t =>
-                        String(t.id) ===
-                        String(record.team_id)
-                    );
-
-                    return `
-                        <div class="record-card"
-                             style="margin-bottom:12px">
-
-                            <h3>
-                                ${esc(
-                                    season?.season_name ||
-                                    "Season"
-                                )}
-                            </h3>
-
-                            <p>Team:
-                                ${esc(
-                                    team?.team_name ||
-                                    "Unassigned"
-                                )}
-                            </p>
-
-                            <p>Position:
-                                ${esc(
-                                    record.playing_position ||
-                                    "—"
-                                )}
-                            </p>
-
-                            <p>Squad Status:
-                                ${esc(record.squad_status)}
-                            </p>
-
-                            <p>Jersey Number:
-                                ${esc(
-                                    record.jersey_number ?? "—"
-                                )}
-                            </p>
-
-                        </div>
-                    `;
-
-                }).join("")
-
-                : `<div class="empty-state">
-                    ${icon("history")}
-                    <h3>No Season History</h3>
-                    <p>Season records will appear here.</p>
-                   </div>`
-            }
+            <div class="admin-info"><strong>${esc(player.full_name)}</strong><p>${esc(player.player_code)}</p><p>Position: ${val(player.playing_position)}</p></div>
+            <h3 class="form-section-title">Season History (${history.length})</h3>
+            ${history.length ? history.map(r => {
+                const season = seasonFor(r);
+                const team = teams.find(t => String(t.id) === String(r.team_id));
+                const auction = auctions.find(a => String(a.season_id) === String(r.season_id));
+                const manual = season?.player_stats_mode === "Manual";
+                return `<div class="record-card" style="margin-bottom:12px">
+                    <h3>${val(season?.season_name || "Season")} ${season?.year ? `· ${val(season.year)}` : ""}</h3>
+                    <p>Team: ${val(team?.team_name || "Unassigned")}</p>
+                    <p>Position: ${val(r.playing_position)}</p>
+                    <p>Squad Status: ${val(r.squad_status)}</p>
+                    <p>Jersey Number: ${val(r.jersey_number)}</p>
+                    <p>Auction Category: ${val(auction?.auction_category ?? r.auction_category)}</p>
+                    <p>Auction Status: ${val(auction?.auction_status)}</p>
+                    ${grid([metric("Market Value",auction?.market_value),metric("Auction Price",auction?.auction_price)])}
+                    <h3 class="form-section-title">Player Statistics</h3>
+                    ${manual ? grid([metric("Matches",r.historical_matches),metric("Goals",r.historical_goals),metric("Assists",r.historical_assists),metric("Yellow Cards",r.historical_yellow_cards),metric("Red Cards",r.historical_red_cards),metric("Clean Sheets",r.historical_clean_sheets),metric("Man of the Match",r.historical_man_of_match)]) : '<p>Automatic match statistics are not displayed in this history view yet.</p>'}
+                    <p style="font-size:12px;opacity:.8">— = Not recorded</p>
+                </div>`;
+            }).join("") : `<div class="empty-state">${icon("history")}<h3>No Season History</h3><p>Season records will appear here.</p></div>`}
         `;
-
         $("saveRecordButton").hidden = true;
-
-        $("recordForm").onsubmit = event =>
-            event.preventDefault();
-
-        $("adminDialog").addEventListener(
-            "close",
-            () => {
-                $("saveRecordButton").hidden = false;
-            },
-            { once: true }
-        );
-
+        $("recordForm").onsubmit = event => event.preventDefault();
+        $("adminDialog").addEventListener("close", () => {
+            $("saveRecordButton").hidden = false;
+        }, { once: true });
         $("adminDialog").showModal();
-
         refreshIcons();
-
     } catch (error) {
-
-        if (version === adminState.authVersion) {
-
-            toast(error.message);
-        }
+        if (active()) toast(error.message);
     }
 }
 
