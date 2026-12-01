@@ -742,7 +742,7 @@ async function loadPlayer(code) {
     const [profiles, history, auctions, career] =
         await Promise.all([
 
-            query("public_players", {
+            query("public_player_profiles", {
                 filters: { player_code: code }
             }),
 
