@@ -237,27 +237,34 @@ async function playerSignedPhoto(path) {
 
 /* PLAYER LIST */
 
+let playerSeasonScope = null;
 async function managePlayers() {
 
     requireAdmin();
 
     const version = adminState.authVersion;
 
+    const seasons = adminState.seasons || [];
+    const chosen = playerSeasonScope ?? String(adminState.seasonId || seasons.find(s => s.season_number === 11)?.id || seasons[0]?.id || "all");
+    playerSeasonScope = chosen;
+    const season = seasons.find(s => String(s.id) === chosen);
+    const editable = season && !["Completed", "Cancelled"].includes(season.status);
     $("moduleActions").innerHTML = `
         <button id="addPlayerButton"
                 class="primary-button"
                 type="button">
 
             ${icon("user-plus")}
-            Add Player
+            Add New Player
 
         </button>
+        ${editable ? '<button class="action-button" id="addExistingSeasonPlayer" type="button">+ Add Existing Player</button><button class="action-button" id="syncSeasonPlayers" type="button">Sync Confirmed Registrations</button>' : ''}
     `;
-
-    $("addPlayerButton").onclick =
-        () => openPlayerForm();
+    $("addPlayerButton").disabled = chosen !== "all" && !editable;
+    $("addPlayerButton").onclick = () => openPlayerForm(null, editable ? season.id : null);
 
     $("moduleFilters").innerHTML = `
+        <select id="playerSeasonFilter">${seasons.map(s => `<option value="${esc(s.id)}" ${String(s.id) === chosen ? "selected" : ""}>Season ${esc(s.season_number)} — ${esc(s.year || "")}</option>`).join("")}<option value="all" ${chosen === "all" ? "selected" : ""}>All Players</option></select>
 
         <input
             id="playerSearch"
@@ -290,9 +297,12 @@ async function managePlayers() {
         </select>
     `;
 
-    const rows = await getRecords("players", {
-        order: "full_name"
-    });
+    const [master, memberships] = await Promise.all([
+        getRecords("players", {order:"full_name"}),
+        chosen === "all" ? Promise.resolve([]) : getRecords("season_players", {filters:{season_id:chosen}})
+    ]);
+    const membership = new Map(memberships.map(r => [String(r.player_id),r]));
+    const rows = chosen === "all" ? master : master.filter(p => membership.has(String(p.id)) && membership.get(String(p.id)).squad_status !== "Withdrawn");
 
     if (
         version !== adminState.authVersion ||
@@ -300,6 +310,20 @@ async function managePlayers() {
         adminState.currentModule !== "players"
     ) return;
 
+    $("playerSeasonFilter").onchange = () => {playerSeasonScope = $("playerSeasonFilter").value; openModule("players");};
+    if (editable) {
+        $("addExistingSeasonPlayer").onclick = () => chooseExistingSeasonPlayer(master, membership, season, version);
+        $("syncSeasonPlayers").onclick = async () => {
+            if (!confirm("Add confirmed registrations to this season? Existing squad records will not be changed.")) return;
+            try {
+                teamCheckSession(version); if (!(await verifyAdmin())) throw new Error("Admin required");
+                const regs = await getRecords("registrations", {filters:{season_id:season.id,registration_status:"Confirmed"}});
+                const pending = regs.filter(r => r.player_id && !membership.has(String(r.player_id))).map(r => ({season_id:season.id,player_id:r.player_id,playing_position:r.playing_position,squad_status:"Unassigned"}));
+                if (pending.length) { const {error} = await DB.from("season_players").upsert(pending,{onConflict:"season_id,player_id",ignoreDuplicates:true}); if(error) throw error; }
+                toast("Registration sync completed."); await openModule("players");
+            } catch(e) {toast(e.message);}
+        };
+    }
     const content = $("moduleContent");
 
     function renderPlayers() {
@@ -440,7 +464,9 @@ async function managePlayers() {
 
                             </p>
 
+                            ${chosen !== "all" ? `<p>Squad: ${esc(membership.get(String(p.id))?.squad_status || "—")}</p>` : ""}
                             <div class="record-actions">
+                                ${editable ? `<button class="action-button" data-remove-season-player="${esc(p.id)}">${icon("trash-2")} Remove</button>` : ""}
 
                                 <button
                                     class="action-button"
@@ -498,8 +524,22 @@ async function managePlayers() {
                 };
             });
 
+        content.querySelectorAll("[data-remove-season-player]").forEach(b => b.onclick = async () => {
+            const r = membership.get(b.dataset.removeSeasonPlayer);
+            if (!r || !confirm("Remove this player from this season only? Master profile and old seasons remain unchanged.")) return;
+            try {
+                teamCheckSession(version); if (!(await verifyAdmin())) throw new Error("Admin required");
+                if (r.squad_status !== "Unassigned" || r.team_id) throw new Error("Remove team assignment first.");
+                for (const table of ["auctions","match_lineups","awards"]) {
+                    const {data,error} = await DB.from(table).select("id").eq("season_id",season.id).eq("player_id",r.player_id).limit(1);
+                    if(error) throw error; if(data.length) throw new Error("Player has linked " + table + " records. Resolve those first.");
+                }
+                const {data,error} = await DB.from("season_players").delete().eq("id",r.id).eq("season_id",season.id).eq("squad_status","Unassigned").is("team_id",null).select("id");
+                if(error) throw error; if(!data.length) throw new Error("Player record changed. Refresh and retry.");
+                toast("Removed from season. Master profile retained."); await openModule("players");
+            } catch(e) {toast(e.message);}
+        });
         refreshIcons();
-
         loadPlayerCardPhotos(filtered, version);
     }
 
@@ -569,7 +609,7 @@ async function loadPlayerCardPhotos(rows, version) {
 
 /* ADD / EDIT PLAYER */
 
-async function openPlayerForm(player = null) {
+async function openPlayerForm(player = null, targetSeason = null) {
 
     requireAdmin();
 
@@ -899,7 +939,7 @@ async function openPlayerForm(player = null) {
             playerAge(event.target.value) ?? "";
     };
 
-    bindPlayerSave(player, version);
+    bindPlayerSave(player, version, targetSeason);
 
     $("adminDialog").showModal();
 
@@ -926,7 +966,7 @@ async function openPlayerForm(player = null) {
 
 /* SAVE PLAYER */
 
-function bindPlayerSave(player, version) {
+function bindPlayerSave(player, version, targetSeason) {
 
     $("saveRecordButton").hidden = false;
 
@@ -1182,6 +1222,10 @@ function bindPlayerSave(player, version) {
 
             teamCheckSession(version);
 
+            if (!player && targetSeason) {
+                const {error: linkError} = await DB.from("season_players").insert({season_id:targetSeason,player_id:data.id,playing_position:payload.playing_position,squad_status:"Unassigned"});
+                if(linkError) { closeDialog(); toast("Master player saved, season link failed. Use Add Existing Player: " + linkError.message); await openModule("players"); return; }
+            }
             closeDialog();
 
             toast(
@@ -1288,3 +1332,23 @@ async function showPlayerHistory(player) {
 /* REGISTER PLAYER MODULE */
 
 moduleHandlers.players = managePlayers;
+
+async function chooseExistingSeasonPlayer(master, membership, season, version) {
+    requireAdmin();
+    const available = master.filter(p => p.player_status === "Active" && !membership.has(String(p.id)));
+    $("dialogTitle").textContent = "Add Existing Player — Season " + season.season_number;
+    $("dialogError").hidden = true;
+    $("dialogContent").innerHTML = `<div class="form-group"><label>Player</label><select id="existingSeasonPlayer" required><option value="">Select player</option>${available.map(p => `<option value="${esc(p.id)}">${esc(p.full_name)} — ${esc(p.player_code)}</option>`).join("")}</select></div>`;
+    $("saveRecordButton").hidden = false; $("saveRecordButton").disabled = false;
+    $("recordForm").onsubmit = async e => {
+        e.preventDefault(); if($("saveRecordButton").disabled) return;
+        const p = available.find(p => String(p.id) === $("existingSeasonPlayer").value); if(!p) return;
+        $("saveRecordButton").disabled = true;
+        try {teamCheckSession(version); if(!(await verifyAdmin())) throw new Error("Admin required");
+            const {error} = await DB.from("season_players").insert({season_id:season.id,player_id:p.id,playing_position:p.playing_position,squad_status:"Unassigned"});
+            if(error) throw error; closeDialog(); toast("Player added to season."); await openModule("players");
+        } catch(e) {$("dialogError").textContent=e.message; $("dialogError").hidden=false;}
+        finally {$("saveRecordButton").disabled=false;}
+    };
+    $("adminDialog").showModal(); refreshIcons();
+}
