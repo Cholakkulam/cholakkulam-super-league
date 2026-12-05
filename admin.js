@@ -38,7 +38,8 @@ const moduleTitles = {
     news: "News",
     committee: "Committee",
     settings: "Settings",
-    export: "Export Data"
+    export: "Export Data",
+    backup: "Backup & Restore"
 };
 
 
