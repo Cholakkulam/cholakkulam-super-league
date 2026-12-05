@@ -718,7 +718,7 @@ async function loadPlayers() {
 
     const rows = await query(
         state.seasonId
-            ? "public_season_players"
+            ? "public_season_roster"
             : "public_players",
         {
             season: Boolean(state.seasonId),

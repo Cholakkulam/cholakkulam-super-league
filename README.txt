@@ -1,0 +1,5 @@
+1. Run season11-sync.sql in new CSL Supabase project.
+2. Replace admin.html, admin-auction-cards.js, app.js, index.html in GitHub. Keep all other files.
+3. Admin > Season 11 > Player Cards > Review & link players. Choose existing identity or Create new for each reviewed row. Skip uncertain matches. Link reviewed players.
+4. In original backup Apps Script add CSL-Photo-Sync.gs as a new script file. Run syncCSLSeason11Photos using the account that can read the Drive photos. Existing script properties are used. Do not expose secret keys.
+5. Refresh Admin. Verify photos. For public display, verify DOB and publication consent (guardian consent for minors) in Manage Players; rerun sync. Existing public views enforce consent. Public files must be removed from csl-images if consent withdrawn; this package does not automate deletion. Only Drive file links and JPEG/PNG/WebP <=2MB supported. No live test performed. No data deleted. Back up before applying. Review all identity matches manually. New players have no fabricated DOB.
